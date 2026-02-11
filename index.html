@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AV | Художник цифрового пространства</title>
+    <!-- favicon (простая иконка) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='white' stroke='black' stroke-width='5'/></svg>">
+    <!-- Font Awesome (иконки) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ---------- БАЗОВЫЙ СБРОС ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #0a0a0a; /* глубокий чёрный */
+            color: #ffffff;
+            line-height: 1.6;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        /* подключаем Inter через Google Fonts (опционально) */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        /* ---------- ПЕРЕМЕННЫЕ: ТОЛЬКО ЧЁРНЫЙ, БЕЛЫЙ, СЕРЫЙ ---------- */
+        :root {
+            --black: #000000;
+            --white: #ffffff;
+            --gray-100: #f5f5f5;
+            --gray-300: #d1d1d1;
+            --gray-600: #6b6b6b;
+            --gray-800: #1a1a1a;
+            --gray-900: #121212;
+            --border-light: 1px solid rgba(255,255,255,0.2);
+            --border-white: 2px solid var(--white);
+            --shadow: 0 10px 30px rgba(0,0,0,0.7);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        section {
+            padding: 120px 0;
+            position: relative;
+        }
+
+        h1, h2, h3, h4 {
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        h1 {
+            font-size: 4.5rem;
+            line-height: 1.1;
+        }
+
+        h2 {
+            font-size: 3rem;
+            margin-bottom: 60px;
+            position: relative;
+            display: inline-block;
+            color: var(--white);
+            font-weight: 700;
+            border-bottom: 4px solid var(--white);
+            padding-bottom: 12px;
+        }
+
+        p {
+            color: var(--gray-300);
+            font-weight: 300;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 40px;
+            border: 2px solid var(--white);
+            background: transparent;
+            color: var(--white);
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: var(--transition);
+            cursor: pointer;
+            border-radius: 0; /* строгие прямые углы */
+        }
+
+        .btn:hover {
+            background: var(--white);
+            color: var(--black);
+            border-color: var(--white);
+        }
+
+        /* ---------- ШАПКА (строгая, полупрозрачная) ---------- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 25px 0;
+            z-index: 1000;
+            transition: var(--transition);
+            background: transparent;
+        }
+
+        header.scrolled {
+            background: var(--black);
+            padding: 15px 0;
+            border-bottom: var(--border-light);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--white);
+            letter-spacing: -1px;
+        }
+        .logo span {
+            font-weight: 300;
+            color: var(--gray-300);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 40px;
+        }
+
+        nav ul li a {
+        text-transform: uppercase;
+            color: var(--white);
+            font-weight: 500;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--white);
+            transition: var(--transition);
+        }
+
+        nav ul li a:hover::after {
+            width: 100%;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.8rem;
+        }
+
+        /* ---------- ГЛАВНЫЙ ЭКРАН (фото художника + текст справа) ---------- */
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: var(--black);
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .hero-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(0,0,0,0.85) 30%, rgba(0,0,0,0.4) 70%);
+            z-index: 2;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;  /* всё справа */
+            margin-right: 10%;
+            color: var(--white);
+            text-align: right;  /* выравнивание по правому краю */
+        }
+
+        .hero h1 {
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            color: var(--white);
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .hero-slogan {
+            font-size: 1.5rem;
+            font-weight: 300;
+            color: var(--gray-100);
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+
+        .art-styles {
+            margin-top: 60px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        .style-item {
+            padding: 6px 18px;
+            border: 1px solid var(--white);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: var(--transition);
+        }
+
+        .style-item:hover {
+            background: var(--white);
+            color: var(--black);
+        }
+
+        /* ---------- ОБО МНЕ (строго, ч/б) ---------- */
+        .about {
+            background: var(--gray-900);
+            color: var(--white);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .about-img img {
+            width: 100%;
+            border-radius: 0;
+            filter: grayscale(50%);
+            border: 2px solid var(--white);
+        }
+
+        .about-content h3 {
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .about-content p {
+            margin-bottom: 20px;
+            color: var(--gray-300);
+            font-size: 1.1rem;
+        }
+
+        /* ---------- ПОРТФОЛИО — КОНТЕЙНЕРЫ РАЗНЫХ ФОРМ ---------- */
+        .portfolio {
+            background: var(--black);
+            border-top: var(--border-light);
+            border-bottom: var(--border-light);
+        }
+
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-top: 40px;
+            /* разные формы и размеры */
+        }
+
+        .art-item {
+            border: 10px solid var(--white);
+            background: var(--gray-900);
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .art-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .art-item:hover {
+            transform: scale(0.98);
+            border-color: var(--white);
+            box-shadow: 0 0 30px rgba(255,255,255,0.1);
+        }
+
+        .art-item:hover img {
+            opacity: 0.8;
+        }
+
+        .art-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.9);
+            color: var(--white);
+            padding: 15px;
+            transform: translateY(100%);
+            transition: var(--transition);
+            border-top: 1px solid var(--white);
+        }
+
+        .art-item:hover .art-info {
+            transform: translateY(0);
+        }
+
+        .art-info h4 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .art-info p {
+            font-size: 0.8rem;
+            color: var(--gray-300);
+        }
+
+        /* ---- разные формы и размеры ---- */
+        .art-item.circle {
+            border-radius: 50%;
+            aspect-ratio: 1 / 1;
+        }
+        .art-item.portrait {
+            grid-row: span 2; /* вертикальный прямоугольник */
+            aspect-ratio: 3 / 4;
+        }
+        .art-item.landscape {
+            grid-column: span 2; /* горизонтальный прямоугольник */
+            aspect-ratio: 16 / 9;
+        }
+        .art-item.square {
+            aspect-ratio: 1 / 1;
+        }
+        .art-item.large-square {
+            grid-column: span 2;
+            grid-row: span 2;
+            aspect-ratio: 1 / 1;
+        }
+
+        /* адаптация сетки портфолио */
+        @media (max-width: 992px) {
+            .portfolio-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 600px) {
+            .portfolio-grid {
+                grid-template-columns: 1fr;
+            }
+            .art-item.landscape,
+            .art-item.large-square,
+            .art-item.portrait {
+                grid-column: span 1;
+                grid-row: span 1;
+                aspect-ratio: 1 / 1;
+            }
+        }
+
+        /* ---------- СЛАЙДЕР ОТЗЫВОВ (строгий, ч/б) ---------- */
+        .reviews {
+            background: var(--gray-900);
+            color: var(--white);
+        }
+
+        .slider-container {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid var(--white);
+            background: var(--black);
+        }
+
+        .slider {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+
+        .slide {
+            min-width: 100%;
+            padding: 50px 40px;
+            box-sizing: border-box;
+            background: var(--black);
+        }
+
+        .client-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 auto 20px;
+            border: 2px solid var(--white);
+        }
+
+        .client-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%);
+        }
+
+        .client-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--white);
+        }
+
+        .client-role {
+            font-size: 0.85rem;
+            color: var(--gray-300);
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .review-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--gray-100);
+            font-style: italic;
+            position: relative;
+        }
+
+        .review-text::before {
+            content: '“';
+            font-size: 4rem;
+            position: absolute;
+            left: -20px;
+            top: -20px;
+            color: var(--white);
+            opacity: 0.2;
+        }
+
+        .slider-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 40px;
+            gap: 30px;
+        }
+
+        .slider-btn {
+            background: none;
+            border: 1px solid var(--white);
+            color: var(--white);
+            width: 50px;
+            height: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .slider-btn:hover {
+            background: var(--white);
+            color: var(--black);
+        }
+
+        .dots {
+            display: flex;
+            gap: 12px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border: 1px solid var(--white);
+            background: transparent;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .dot.active {
+            background: var(--white);
+        }
+
+        /* ---------- КОНТАКТЫ — ТРИ КАРТИНКИ (ИКОНКИ) ---------- */
+        .contacts {
+            background: var(--black);
+            border-top: var(--border-light);
+        }
+
+        .contacts-grid {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .contact-card {
+            flex: 1;
+            min-width: 250px;
+            max-width: 300px;
+            text-align: center;
+            padding: 40px 20px;
+            border: 2px solid var(--white);
+            background: var(--gray-900);
+            transition: var(--transition);
+        }
+
+        .contact-card:hover {
+            background: var(--white);
+            color: var(--black);
+        }
+
+        .contact-card:hover i,
+        .contact-card:hover h3,
+        .contact-card:hover p {
+            color: var(--black);
+        }
+
+        .contact-card i {
+            font-size: 3rem;
+            color: var(--white);
+            margin-bottom: 20px;
+            transition: var(--transition);
+        }
+
+        .contact-card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--white);
+        }
+
+        .contact-card p {
+            color: var(--gray-300);
+            font-size: 0.95rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 60px;
+        }
+
+        .social-link {
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 1.3rem;
+            transition: var(--transition);
+        }
+
+        .social-link:hover {
+            background: var(--white);
+            color: var(--black);
+        }
+
+        /* ---------- ПОДВАЛ ---------- */
+        footer {
+            background: var(--gray-900);
+            padding: 40px 0;
+            border-top: var(--border-light);
+            text-align: center;
+            color: var(--gray-300);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* ---------- МОДАЛКА ЗАКАЗА ---------- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .order-modal {
+            background: var(--black);
+            border: 2px solid var(--white);
+            width: 90%;
+            max-width: 500px;
+            padding: 50px 40px;
+            position: relative;
+            transform: translateY(30px);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active .order-modal {
+            transform: translateY(0);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 2rem;
+            color: var(--white);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            color: var(--gray-300);
+        }
+
+        .order-form h3 {
+            color: var(--white);
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--white);
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--gray-900);
+            border: 1px solid var(--gray-600);
+            color: var(--white);
+            font-size: 1rem;
+            border-radius: 0;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--white);
+            outline: none;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* ---------- АДАПТАЦИЯ ---------- */
+        @media (max-width: 992px) {
+            h1 { font-size: 3.5rem; }
+            .hero-content { margin-right: 5%; max-width: 500px; }
+            .about-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+            nav {
+                position: fixed;
+                top: 80px;
+                left: 0;
+                width: 100%;
+                background: var(--black);
+                padding: 30px;
+                transform: translateY(-150%);
+                opacity: 0;
+                visibility: hidden;
+                transition: var(--transition);
+                border-bottom: var(--border-light);
+            }
+            nav.active {
+                transform: translateY(0);
+                opacity: 1;
+                visibility: visible;
+            }
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+                gap: 25px;
+            }
+            .hero-content {
+                text-align: center;
+                margin: 0 auto;
+                max-width: 90%;
+            }
+            .hero h1 { font-size: 3rem; }
+            .art-styles { justify-content: center; }
+            .footer-content { flex-direction: column; gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ШАПКА -->
+    <header id="header">
+        <div class="container header-container">
+            <div class="logo">
+                AV<span>.</span>
+            </div>
+            <button class="menu-toggle" id="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <nav id="main-nav">
+                <ul>
+                    <li><a href="#hero">Главная</a></li>
+                    <li><a href="#about">Обо мне</a></li>
+                    <li><a href="#portfolio">Портфолио</a></li>
+                    <li><a href="#reviews">Отзывы</a></li>
+                    <li><a href="#contacts">Контакты</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ГЛАВНЫЙ ЭКРАН с фото художника и текстом справа -->
+    <section class="hero" id="hero">
+        <div class="hero-bg">
+            <!-- фото художника – замените через img -->
+            <img src="https://i.pinimg.com/1200x/48/95/80/4895804bef5dfae75136b34cccdd2400.jpg">
+        </div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>PAINTING & SKETCHING</h1>
+            <p class="hero-slogan">Искусство вне времени</p>
+            <a href="#portfolio" class="btn">Узнать больше</a>
+            <div class="art-styles">
+                <span class="style-item">Цифра</span>
+                <span class="style-item">NFT</span>
+                <span class="style-item">Портрет</span>
+                <span class="style-item">Абстракция</span>
+                <span class="style-item">Скетч</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ОБО МНЕ -->
+    <section class="about" id="about">
+        <div class="container about-grid">
+            <div class="about-img">
+                <img src="https://i.pinimg.com/1200x/df/6d/5a/df6d5a9dc7468d33c2e7f561a4f1faee.jpg">
+            </div>
+            <div class="about-content">
+                <h3>Анна В.</h3>
+                <p>Цифровой художник с 8‑летним опытом. Создаю работы на стыке классической живописи и новых медиа. Мои NFT представлены на крупнейших площадках, а физические картины хранятся в частных коллекциях.</p>
+                <p>Чёрный, белый и бесконечное число оттенков серого — моя палитра. Лаконичность, строгость, графичность. Каждая работа — это попытка остановить мгновение.</p>
+                <a href="#portfolio" class="btn" style="margin-top: 20px;">Смотреть работы</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ПОРТФОЛИО с разными формами контейнеров -->
+    <section class="portfolio" id="portfolio">
+        <div class="container">
+            <h2>Портфолио</h2>
+            <div class="portfolio-grid" id="portfolio-grid">
+                <!-- элементы будут сгенерированы через JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ОТЗЫВЫ (слайдер) -->
+    <section class="reviews" id="reviews">
+        <div class="container">
+            <h2>Отзывы</h2>
+            <div class="slider-container">
+                <div class="slider" id="slider"></div>
+            </div>
+            <div class="slider-nav">
+                <button class="slider-btn" id="prevSlide"><i class="fas fa-chevron-left"></i></button>
+                <div class="dots" id="dots"></div>
+                <button class="slider-btn" id="nextSlide"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- КОНТАКТЫ — три иконки/карточки -->
+    <section class="contacts" id="contacts">
+        <div class="container">
+            <h2>Контакты</h2>
+            <div class="contacts-grid">
+                <div class="contact-card">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h3>Студия</h3>
+                    <p>Москва, ул. Тверская, 12</p>
+                    <p>по предварительной записи</p>
+                </div>
+                <div class="contact-card">
+                    <i class="fas fa-phone"></i>
+                    <h3>Телефон</h3>
+                    <p>+7 (999) 123-45-67</p>
+                    <p>10:00 – 19:00</p>
+                </div>
+                <div class="contact-card">
+                    <i class="fas fa-envelope"></i>
+                    <h3>Почта</h3>
+                    <p>studio@av.art</p>
+                    <p>ответ в течение дня</p>
+                </div>
+            </div>
+            <div class="social-links">
+                <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-telegram"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-opensea"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-behance"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ПОДВАЛ -->
+    <footer>
+        <div class="container footer-content">
+            <div class="logo">AV<span>.</span></div>
+            <div class="copyright">© 2025 Anna V. — минимализм и строгость</div>
+        </div>
+    </footer>
+
+    <!-- МОДАЛЬНОЕ ОКНО ЗАКАЗА -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="order-modal">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <div class="order-form">
+                <h3 id="modalArtTitle">Заказ картины</h3>
+                <form id="orderForm">
+                    <div class="form-group">
+                        <label for="name">Имя *</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Телефон</label>
+                        <input type="tel" id="phone" name="phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="style">Стиль</label>
+                        <select id="style" name="style">
+                            <option value="digital">Цифровая живопись</option>
+                            <option value="nft">NFT</option>
+                            <option value="portrait">Портрет</option>
+                            <option value="abstract">Абстракция</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="size">Размер (см)</label>
+                        <input type="text" id="size" name="size" placeholder="60x80">
+                    </div>
+                    <div class="form-group">
+                        <label for="details">Пожелания</label>
+                        <textarea id="details" name="details" placeholder="Опишите идею..."></textarea>
+                    </div>
+                    <button type="submit" class="btn" style="width:100%;">Отправить заказ</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- ДАННЫЕ ----------
+        // Портфолио с разными формами
+        const artworks = [
+            { id: 1, title: 'Безмолвие', desc: 'цифра, 2024', price: '0.4 ETH', img: 'https://i.pinimg.com/1200x/df/6d/5a/df6d5a9dc7468d33c2e7f561a4f1faee.jpg', shape: 'circle' },
+            { id: 2, title: 'Структура', desc: 'NFT, 2025', price: '0.7 ETH', img: 'https://images.unsplash.com/photo-1541961017774-22349e4a1262?q=80&w=1058&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80', shape: 'portrait' },
+            { id: 3, title: 'Горизонт', desc: 'масло/цифра', price: '0.6 ETH', img: 'https://images.unsplash.com/photo-1515405295579-ba7b45403062?q=80&w=1000&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80', shape: 'landscape' },
+            { id: 4, title: 'Тень', desc: 'графика, 2024', price: '0.3 ETH', img: 'https://images.unsplash.com/photo-1574169208507-84376144848b?q=80&w=1059&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80', shape: 'square' },
+            { id: 5, title: 'Интервал', desc: 'NFT, 2025', price: '0.9 ETH', img: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?q=80&w=1050&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80', shape: 'large-square' },
+            { id: 6, title: 'Монохром', desc: 'акрил/цифра', price: '0.5 ETH', img: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=2071&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80', shape: 'circle' }
+        ];
+
+        // Отзывы
+        const reviewsData = [
+            { name: 'Екатерина М.', role: 'коллекционер', text: 'Работы Анны — это абсолютная графика. Ничего лишнего, только форма и содержание. Приобрела уже три NFT и планирую заказать физическую картину.', photo: 'https://i.pinimg.com/1200x/df/6d/5a/df6d5a9dc7468d33c2e7f561a4f1faee.jpg' },
+            { name: 'Дмитрий К.', role: 'галерист', text: 'Строгий, почти архитектурный подход к живописи. Работы Анны всегда выделяются на фоне ярких кричащих NFT. Она создаёт тишину.', photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80' },
+            { name: 'Алексей С.', role: 'дизайнер', text: 'Заказывал портрет в технике цифрового скетча. Получил чёткую, графичную работу, которая идеально вписалась в интерьер. Рекомендую.', photo: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80' }
+        ];
+
+        // ---------- ГЕНЕРАЦИЯ ПОРТФОЛИО ----------
+        const portfolioGrid = document.getElementById('portfolio-grid');
+        function renderPortfolio() {
+            artworks.forEach(art => {
+                const item = document.createElement('div');
+                item.className = `art-item ${art.shape}`;
+                item.dataset.id = art.id;
+                item.innerHTML = `
+                    <img src="${art.img}" alt="${art.title}">
+                    <div class="art-info">
+                        <h4>${art.title}</h4>
+                        <p>${art.desc} · ${art.price}</p>
+                    </div>
+                `;
+                item.addEventListener('click', () => openOrderModal(art));
+                portfolioGrid.appendChild(item);
+            });
+        }
+        renderPortfolio();
+
+        // ---------- ГЕНЕРАЦИЯ СЛАЙДЕРА ----------
+        const slider = document.getElementById('slider');
+        const dotsContainer = document.getElementById('dots');
+        function renderReviews() {
+            reviewsData.forEach((rev, i) => {
+                const slide = document.createElement('div');
+                slide.className = 'slide';
+                slide.innerHTML = `
+                    <div class="client-photo">
+                        <img src="${rev.photo}" alt="${rev.name}">
+                    </div>
+                    <h3 class="client-name">${rev.name}</h3>
+                    <p class="client-role">${rev.role}</p>
+                    <p class="review-text">${rev.text}</p>
+                `;
+                slider.appendChild(slide);
+
+                const dot = document.createElement('div');
+                dot.className = 'dot' + (i === 0 ? ' active' : '');
+                dot.dataset.index = i;
+                dot.addEventListener('click', () => goToSlide(i));
+                dotsContainer.appendChild(dot);
+            });
+        }
+        renderReviews();
+
+        // Логика слайдера
+        let currentSlide = 0;
+        const slideCount = reviewsData.length;
+        const sliderElement = document.getElementById('slider');
+        const dots = () => document.querySelectorAll('.dot');
+
+        function goToSlide(index) {
+            if (index < 0) index = slideCount - 1;
+            if (index >= slideCount) index = 0;
+            currentSlide = index;
+            sliderElement.style.transform = `translateX(-${currentSlide * 100}%)`;
+            dots().forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentSlide);
+            });
+        }
+
+        document.getElementById('prevSlide').addEventListener('click', () => goToSlide(currentSlide - 1));
+        document.getElementById('nextSlide').addEventListener('click', () => goToSlide(currentSlide + 1));
+
+        // Автопрокрутка
+        setInterval(() => goToSlide(currentSlide + 1), 6000);
+
+        // ---------- МОДАЛЬНОЕ ОКНО (ЗАКАЗ) ----------
+        const modal = document.getElementById('orderModal');
+        const closeModal = document.getElementById('closeModal');
+        const modalTitle = document.getElementById('modalArtTitle');
+        const orderForm = document.getElementById('orderForm');
+
+        function openOrderModal(art) {
+            modalTitle.textContent = `Заказ: ${art.title}`;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeOrderModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        closeModal.addEventListener('click', closeOrderModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeOrderModal();
+        });
+
+        // Сохранение в текстовый файл
+        orderForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(orderForm);
+            let text = `ЗАКАЗ\nДата: ${new Date().toLocaleString()}\n`;
+            for (let [key, val] of formData.entries()) {
+                text += `${key}: ${val}\n`;
+            }
+            text += '—————————';
+
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `order_${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            closeOrderModal();
+            orderForm.reset();
+            alert('Заказ отправлен. Я свяжусь с вами.');
+        });
+
+        // ---------- ХЕДЕР (прозрачный → чёрный) ----------
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // ---------- МОБИЛЬНОЕ МЕНЮ ----------
+        const menuToggle = document.getElementById('menu-toggle');
+        const nav = document.getElementById('main-nav');
+        menuToggle.addEventListener('click', () => {
+            nav.classList.toggle('active');
+        });
+
+        // закрыть меню при клике на ссылку
+        document.querySelectorAll('#main-nav a').forEach(link => {
+            link.addEventListener('click', () => nav.classList.remove('active'));
+        });
+
+        // ---------- СГЛАЖЕННЫЙ СКРОЛЛ (для якорей) ----------
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
